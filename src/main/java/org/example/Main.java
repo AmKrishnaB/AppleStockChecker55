@@ -7,7 +7,6 @@ import io.restassured.response.Response;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-
 public class Main {
 
     private static final String BASE_URL = "https://www.apple.com/in/shop/fulfillment-messages";
@@ -19,10 +18,24 @@ public class Main {
     // Telegram bot details
     private static final String TELEGRAM_BOT_TOKEN = "8323369938:AAG7yZPTQi5_YpnOkNVRh15jWfWhJnBDciM";
     private static final List<String> TELEGRAM_CHAT_IDS = List.of(
-            "539844286",     // you
-            "446723071"   // piyush
+            "539844286",
+            "446723071"
     );
 
+    // Pool of Cookies (add 10–20 here)
+    private static final List<String> COOKIE_POOL = List.of(
+            "dssid2=cd7544b4-0f0e-4986-9ac9-facae976fea5; dssf=1; as_uct=0; as_sfa=Mnxpbnxpbnx8ZW5fSU58Y29uc3VtZXJ8aW50ZXJuZXR8MHwwfDE; as_pcts=a2Azn029-OZkf_klTGFrNknn9KrU5gAf5GJq2d_lnuA2KOkYvtR:g5ma4CUuWv8lzkLnz3HXXxbJAGbM_sefsHjL5C3ZxIQWiuN:PasDGR+_8k; geo=IN; s_cc=true; as_rumid=34707933-be2b-4a9a-b8f6-a5b463b9ef86; as_gloc=a77d99c7b6d9e60f974c700ea7a023fb4312c178f8c4e2e9a696d10a2aad8628aeda61ecbead8a3c97b2a4a8106c1f447efb1d5e733f61c32cffbaad4166811a917b365e1e67750a1fe753b4bf339c1013375ebbfe0c7c2a8b803b392ff476ca; as_dc=ucp5; s_fid=5754936BC8C59D64-1EB612176CEA4551; s_vi=[CS]v1|348BAEC3CF25041F-400019027B5BF9FA[CE]; sh_spksy=.; shld_bt_ck=qm_nhIsT7tWiDog9RXoOxg|1763146179|kl_5bFRKLaHhVnEN85zwKqRywB9rloEX55KPcUWJOqFGSkWF9h4m8J8j_TiEiYilPreGt6H1Bt_oBy0xG4HuFXsmV53Rsm41qxpka38mD01k_clqEotPVk93ZNSAgnmAgscsC1JPp7sSoSQb7ApzvonAXmF2c8jVN15uQ75zt5bb0Zg8yv8qke2F5tPqGjTgEqqkYYp182HAqyZLW3vBD2N_sNyAEf5vNy-Ih-KbBRddlmeklr86gHWMiHex2o8QHEvQZs2BRqv2w2_q510CcvhugKvOkQxHZLT4etW_JxVQrsELGsUQtXsGJxfO71uvZaX5Dp_BjOjrowaxH2GQHQ|Bs580lYLWJGaN-6C4_8PkD6c-MY; as_atb=1.0|MjAyNS0xMS0xNCAwODo0OTo0MQ|d1ffdc277457cd6b18e274cf1dc630ccd19b5084; s_sq=%5B%5BB%5D%5D; shld_bt_m=d7Uuu5iaGPMsaTmi8B1wHQ|1763146196|v-jVz9Yv2-gX0RUbO62KwQ|GYw1aYJKvg25fRYBHtcjd24SIHI",
+            "dssid2=cd7544b4-0f0e-4986-9ac9-facae976fea5; dssf=1; as_uct=0; as_sfa=Mnxpbnxpbnx8ZW5fSU58Y29uc3VtZXJ8aW50ZXJuZXR8MHwwfDE; as_pcts=a2Azn029-OZkf_klTGFrNknn9KrU5gAf5GJq2d_lnuA2KOkYvtR:g5ma4CUuWv8lzkLnz3HXXxbJAGbM_sefsHjL5C3ZxIQWiuN:PasDGR+_8k; geo=IN; s_cc=true; as_rumid=34707933-be2b-4a9a-b8f6-a5b463b9ef86; as_gloc=a77d99c7b6d9e60f974c700ea7a023fb4312c178f8c4e2e9a696d10a2aad8628aeda61ecbead8a3c97b2a4a8106c1f447efb1d5e733f61c32cffbaad4166811a917b365e1e67750a1fe753b4bf339c1013375ebbfe0c7c2a8b803b392ff476ca; as_dc=ucp5; s_fid=5754936BC8C59D64-1EB612176CEA4551; s_vi=[CS]v1|348BAEC3CF25041F-400019027B5BF9FA[CE]; sh_spksy=.; shld_bt_ck=qm_nhIsT7tWiDog9RXoOxg|1763146179|kl_5bFRKLaHhVnEN85zwKqRywB9rloEX55KPcUWJOqFGSkWF9h4m8J8j_TiEiYilPreGt6H1Bt_oBy0xG4HuFXsmV53Rsm41qxpka38mD01k_clqEotPVk93ZNSAgnmAgscsC1JPp7sSoSQb7ApzvonAXmF2c8jVN15uQ75zt5bb0Zg8yv8qke2F5tPqGjTgEqqkYYp182HAqyZLW3vBD2N_sNyAEf5vNy-Ih-KbBRddlmeklr86gHWMiHex2o8QHEvQZs2BRqv2w2_q510CcvhugKvOkQxHZLT4etW_JxVQrsELGsUQtXsGJxfO71uvZaX5Dp_BjOjrowaxH2GQHQ|Bs580lYLWJGaN-6C4_8PkD6c-MY; as_atb=1.0|MjAyNS0xMS0xNCAwODo0OTo0MQ|d1ffdc277457cd6b18e274cf1dc630ccd19b5084; s_sq=%5B%5BB%5D%5D; shld_bt_m=d7Uuu5iaGPMsaTmi8B1wHQ|1763146204|HQwxJwYLzX7oPeKJtNQ8NA|eGVT4jAcGk77NZeo07IXFnBKYkM",
+            "dssid2=cd7544b4-0f0e-4986-9ac9-facae976fea5; dssf=1; as_uct=0; as_sfa=Mnxpbnxpbnx8ZW5fSU58Y29uc3VtZXJ8aW50ZXJuZXR8MHwwfDE; as_pcts=a2Azn029-OZkf_klTGFrNknn9KrU5gAf5GJq2d_lnuA2KOkYvtR:g5ma4CUuWv8lzkLnz3HXXxbJAGbM_sefsHjL5C3ZxIQWiuN:PasDGR+_8k; geo=IN; s_cc=true; as_rumid=34707933-be2b-4a9a-b8f6-a5b463b9ef86; as_gloc=a77d99c7b6d9e60f974c700ea7a023fb4312c178f8c4e2e9a696d10a2aad8628aeda61ecbead8a3c97b2a4a8106c1f447efb1d5e733f61c32cffbaad4166811a917b365e1e67750a1fe753b4bf339c1013375ebbfe0c7c2a8b803b392ff476ca; as_dc=ucp5; s_fid=5754936BC8C59D64-1EB612176CEA4551; s_vi=[CS]v1|348BAEC3CF25041F-400019027B5BF9FA[CE]; sh_spksy=.; shld_bt_ck=qm_nhIsT7tWiDog9RXoOxg|1763146179|kl_5bFRKLaHhVnEN85zwKqRywB9rloEX55KPcUWJOqFGSkWF9h4m8J8j_TiEiYilPreGt6H1Bt_oBy0xG4HuFXsmV53Rsm41qxpka38mD01k_clqEotPVk93ZNSAgnmAgscsC1JPp7sSoSQb7ApzvonAXmF2c8jVN15uQ75zt5bb0Zg8yv8qke2F5tPqGjTgEqqkYYp182HAqyZLW3vBD2N_sNyAEf5vNy-Ih-KbBRddlmeklr86gHWMiHex2o8QHEvQZs2BRqv2w2_q510CcvhugKvOkQxHZLT4etW_JxVQrsELGsUQtXsGJxfO71uvZaX5Dp_BjOjrowaxH2GQHQ|Bs580lYLWJGaN-6C4_8PkD6c-MY; as_atb=1.0|MjAyNS0xMS0xNCAwODo0OTo0MQ|d1ffdc277457cd6b18e274cf1dc630ccd19b5084; s_sq=%5B%5BB%5D%5D; shld_bt_m=d7Uuu5iaGPMsaTmi8B1wHQ|1763146255|HIYvZzAZ5OEurHr4SwZRDQ|UcbiEOBsatb2uVubeuRZjiC0PUw",
+            "dssid2=cd7544b4-0f0e-4986-9ac9-facae976fea5; dssf=1; as_uct=0; as_sfa=Mnxpbnxpbnx8ZW5fSU58Y29uc3VtZXJ8aW50ZXJuZXR8MHwwfDE; as_pcts=a2Azn029-OZkf_klTGFrNknn9KrU5gAf5GJq2d_lnuA2KOkYvtR:g5ma4CUuWv8lzkLnz3HXXxbJAGbM_sefsHjL5C3ZxIQWiuN:PasDGR+_8k; geo=IN; s_cc=true; as_rumid=34707933-be2b-4a9a-b8f6-a5b463b9ef86; as_gloc=a77d99c7b6d9e60f974c700ea7a023fb4312c178f8c4e2e9a696d10a2aad8628aeda61ecbead8a3c97b2a4a8106c1f447efb1d5e733f61c32cffbaad4166811a917b365e1e67750a1fe753b4bf339c1013375ebbfe0c7c2a8b803b392ff476ca; as_dc=ucp5; s_fid=5754936BC8C59D64-1EB612176CEA4551; s_vi=[CS]v1|348BAEC3CF25041F-400019027B5BF9FA[CE]; sh_spksy=.; shld_bt_ck=qm_nhIsT7tWiDog9RXoOxg|1763146179|kl_5bFRKLaHhVnEN85zwKqRywB9rloEX55KPcUWJOqFGSkWF9h4m8J8j_TiEiYilPreGt6H1Bt_oBy0xG4HuFXsmV53Rsm41qxpka38mD01k_clqEotPVk93ZNSAgnmAgscsC1JPp7sSoSQb7ApzvonAXmF2c8jVN15uQ75zt5bb0Zg8yv8qke2F5tPqGjTgEqqkYYp182HAqyZLW3vBD2N_sNyAEf5vNy-Ih-KbBRddlmeklr86gHWMiHex2o8QHEvQZs2BRqv2w2_q510CcvhugKvOkQxHZLT4etW_JxVQrsELGsUQtXsGJxfO71uvZaX5Dp_BjOjrowaxH2GQHQ|Bs580lYLWJGaN-6C4_8PkD6c-MY; as_atb=1.0|MjAyNS0xMS0xNCAwODo0OTo0MQ|d1ffdc277457cd6b18e274cf1dc630ccd19b5084; s_sq=%5B%5BB%5D%5D; shld_bt_m=d7Uuu5iaGPMsaTmi8B1wHQ|1763146318|PyA6z4LdNEFZc3LKQ19zVw|TcIsK-rVRK6S__Dl4_b-Lt7ZeZk",
+            "dssid2=cd7544b4-0f0e-4986-9ac9-facae976fea5; dssf=1; as_uct=0; as_sfa=Mnxpbnxpbnx8ZW5fSU58Y29uc3VtZXJ8aW50ZXJuZXR8MHwwfDE; as_pcts=a2Azn029-OZkf_klTGFrNknn9KrU5gAf5GJq2d_lnuA2KOkYvtR:g5ma4CUuWv8lzkLnz3HXXxbJAGbM_sefsHjL5C3ZxIQWiuN:PasDGR+_8k; geo=IN; s_cc=true; as_rumid=34707933-be2b-4a9a-b8f6-a5b463b9ef86; as_gloc=a77d99c7b6d9e60f974c700ea7a023fb4312c178f8c4e2e9a696d10a2aad8628aeda61ecbead8a3c97b2a4a8106c1f447efb1d5e733f61c32cffbaad4166811a917b365e1e67750a1fe753b4bf339c1013375ebbfe0c7c2a8b803b392ff476ca; as_dc=ucp5; s_fid=5754936BC8C59D64-1EB612176CEA4551; s_vi=[CS]v1|348BAEC3CF25041F-400019027B5BF9FA[CE]; sh_spksy=.; shld_bt_ck=qm_nhIsT7tWiDog9RXoOxg|1763146179|kl_5bFRKLaHhVnEN85zwKqRywB9rloEX55KPcUWJOqFGSkWF9h4m8J8j_TiEiYilPreGt6H1Bt_oBy0xG4HuFXsmV53Rsm41qxpka38mD01k_clqEotPVk93ZNSAgnmAgscsC1JPp7sSoSQb7ApzvonAXmF2c8jVN15uQ75zt5bb0Zg8yv8qke2F5tPqGjTgEqqkYYp182HAqyZLW3vBD2N_sNyAEf5vNy-Ih-KbBRddlmeklr86gHWMiHex2o8QHEvQZs2BRqv2w2_q510CcvhugKvOkQxHZLT4etW_JxVQrsELGsUQtXsGJxfO71uvZaX5Dp_BjOjrowaxH2GQHQ|Bs580lYLWJGaN-6C4_8PkD6c-MY; as_atb=1.0|MjAyNS0xMS0xNCAwODo0OTo0MQ|d1ffdc277457cd6b18e274cf1dc630ccd19b5084; s_sq=%5B%5BB%5D%5D; shld_bt_m=d7Uuu5iaGPMsaTmi8B1wHQ|1763146331|tucv33eVQBd-Ozr5PavurQ|nNKzFvBpIMM49gnr7Kbqnmhc6wM"
+            // Add more full cookie strings
+    );
+
+    private static String getRandomCookie() {
+        Random random = new Random();
+        return COOKIE_POOL.get(random.nextInt(COOKIE_POOL.size()));
+    }
 
     public static void main(String[] args) throws InterruptedException {
         System.out.println("Starting Apple Stock Checker...");
@@ -33,7 +46,7 @@ public class Main {
             } catch (Exception e) {
                 System.err.println("Error: " + e.getMessage());
             }
-            // Check every 10 minutes
+
             TimeUnit.SECONDS.sleep(30);
         }
     }
@@ -41,7 +54,6 @@ public class Main {
     private static void checkStock() {
         String url = BASE_URL + "?fae=true&pl=true&mts.0=regular&mts.1=compact";
 
-        // Add all product parts dynamically
         for (int i = 0; i < PRODUCT_IDS.length; i++) {
             url += "&parts." + i + "=" + PRODUCT_IDS[i];
         }
@@ -53,11 +65,11 @@ public class Main {
                 .header("authority", "www.apple.com")
                 .header("method", "GET")
                 .header("scheme", "https")
+                .header("cookie", getRandomCookie())    // RANDOM COOKIE ADDED HERE
                 .header("accept", "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7")
                 .header("accept-encoding", "gzip, deflate, br, zstd")
-                .header("accept-language", "en-GB,en;q=0.9,de-IN;q=0.8,de;q=0.7,it-IN;q=0.6,it;q=0.5,es-IN;q=0.4,es;q=0.3,fr-IN;q=0.2,fr;q=0.1,en-US;q=0.1")
+                .header("accept-language", "en-GB,en;q=0.9")
                 .header("cache-control", "max-age=0")
-                .header("cookie", "geo=IN; dssid2=cd7544b4-0f0e-4986-9ac9-facae976fea5; dssf=1; as_dc=ucp5; as_rumid=d62710cb-f958-4693-8ce5-aa87c5620d19; s_cc=true; as_pcts=dB9cBMmnuLkI+gO909pc3d8Rb8eyq1ujYeMv_PD3jukAKcffLqgzI1Gg-DDwpdWB4:l9Pjrul6fPi82NOhLnwmFt-wA3HSh+2_0BivyNFYdyHAJa6A49GkcXPc1OT323iqBrxYMuCh0UXcA+wpxIl487tumlkuVbRxi1NhmdZ+a8EQ4aUcF; as_sfa=Mnxpbnxpbnx8ZW5fSU58Y29uc3VtZXJ8aW50ZXJuZXR8MHwwfDE; as_gloc=dad6a246c25001f42f721c3fff7fc5e2ec96cb4e2b5f10e0431651889080e3e14b0201709abb20d4b1005474767fc461ec6a1f21e027451bd7589fa694622c2b64b1771b2b93fce25ae45688f83a1867dd62a4a8c029add9df7488ca3fb9b48b; as_uct=0; rtsid=%7BIN%3D%7Bt%3Da%3Bi%3DR756%3B%7D%3B%7D; s_fid=5FC8D82F3ADB97CE-2CE212F008075194; s_vi=[CS]v1|348B706E67E6FCB5-600014684087F6D9[CE]; sh_spksy=.; shld_bt_ck=jHR5aChYFJGe4ZS0rIQWtg|1763114245|xiLyfs90GNScSP6fnJP_Deqfp6tk202b8pVBk9IGXld1mHwJYvD_h99IaE4dNz2-_I5DSE70uZmNoqJfwYm6pYKwvvf3aSxhFAMTwOmwJfu2mGTQqunRcHl7iKwpsNVgO8r-MN7Ssr6OLBvOly2-uwg6O8t4fG2Rovmd2lMvqBALleHExk5zC8pTdQIva6q-eDQLjX-SZHE9GAf22FRQUrydBg7_LNlqDNB5FoLiije0HjZpe3hdw-cCPmOfWS1aZ94mvOIxZdRe_IOeH9wxGbTquRRXXP-8ns05oQXnPUDH1U28DN7_TQTlA2OmNypNggE0OTvgQmbvI3HkcBG5rQ|B22OwTMjVGK9jjsgNjWOJySSGhk; as_atb=1.0|MjAyNS0xMS0xMyAxMTo1NzoyOQ|d179930b3ba1e1f8f91fa5013b2eaf178627f349; s_sq=%5B%5BB%5D%5D; shld_bt_m=Bzra1bb7MKQC84fwDFffWA|1763114557|O8zjNa0e0Ut3BLtBO40DdQ|3N6YNcwgt8IfJSV9uBdaUWcEOn0")
                 .header("dnt", "1")
                 .header("priority", "u=0, i")
                 .header("sec-ch-ua", "\"Google Chrome\";v=\"141\", \"Not?A_Brand\";v=\"8\", \"Chromium\";v=\"141\"")
@@ -75,46 +87,62 @@ public class Main {
                 .extract()
                 .response();
 
+        if (response.getStatusCode() != 200) {
+            System.out.println("Status code:" + response.getStatusCode());
+            sendErrorTelegram(response.getStatusCode());
+            throw new RuntimeException("Non-200 response");
+        }
+
         JsonPath json = response.jsonPath();
+        List<Map<String, Object>> stores = json.getList("body.content.pickupMessage.stores");
 
-        if(response.getStatusCode()==200){
-            List<Map<String, Object>> stores = json.getList("body.content.pickupMessage.stores");
+        if (stores == null || stores.isEmpty()) {
+            System.out.println("No stores found for location " + LOCATION);
+            return;
+        }
 
-            if (stores == null || stores.isEmpty()) {
-                System.out.println("No stores found for location " + LOCATION);
-                return;
-            }
+        for (Map<String, Object> store : stores) {
+            String storeName = (String) store.get("storeName");
+            Map<String, Object> partsAvailability = (Map<String, Object>) store.get("partsAvailability");
 
-            for (Map<String, Object> store : stores) {
-                String storeName = (String) store.get("storeName");
-                Map<String, Object> partsAvailability = (Map<String, Object>) store.get("partsAvailability");
+            for (String part : PRODUCT_IDS) {
+                if (partsAvailability.containsKey(part)) {
+                    Map<String, Object> product = (Map<String, Object>) partsAvailability.get(part);
+                    String pickupDisplay = (String) product.get("pickupDisplay");
 
-                for (String part : PRODUCT_IDS) {
-                    if (partsAvailability.containsKey(part)) {
-                        Map<String, Object> product = (Map<String, Object>) partsAvailability.get(part);
-                        String pickupDisplay = (String) product.get("pickupDisplay");
+                    String productTitle = json.getString(
+                            "body.content.pickupMessage.stores[0].partsAvailability['" + part + "'].messageTypes.regular.storePickupProductTitle"
+                    );
 
-                        String productTitle = json.getString(
-                                "body.content.pickupMessage.stores[0].partsAvailability['" + part + "'].messageTypes.regular.storePickupProductTitle"
-                        );
+                    System.out.println(storeName + " | " + productTitle + " | pickupDisplay=" + pickupDisplay);
 
-                        System.out.println(storeName + " | " + productTitle + " | pickupDisplay=" + pickupDisplay);
-
-                        if ("available".equalsIgnoreCase(pickupDisplay) ||
-                                "eligible".equalsIgnoreCase(pickupDisplay)) {
-                            sendTelegramMessage(productTitle, storeName, part);
-
-                        }
+                    if ("available".equalsIgnoreCase(pickupDisplay) ||
+                            "eligible".equalsIgnoreCase(pickupDisplay)) {
+                        sendTelegramMessage(productTitle, storeName, part);
                     }
                 }
             }
-        } else {
-            System.out.println("Status code:" + response.getStatusCode());
-            throw new RuntimeException("Fed up");
         }
-
     }
 
+    private static void sendErrorTelegram(int statusCode) {
+        String message = "❌ <b>Stock Checker Error</b>\nApple API returned status <b>" + statusCode + "</b>";
+
+        for (String chatId : TELEGRAM_CHAT_IDS) {
+            Map<String, Object> body = new HashMap<>();
+            body.put("chat_id", chatId);
+            body.put("text", message);
+            body.put("parse_mode", "HTML");
+
+            RestAssured.given()
+                    .relaxedHTTPSValidation()
+                    .header("Content-Type", "application/json")
+                    .body(body)
+                    .post("https://api.telegram.org/bot" + TELEGRAM_BOT_TOKEN + "/sendMessage");
+        }
+
+        System.out.println("⚠️ Sent error alert to Telegram");
+    }
 
     private static void sendTelegramMessage(String productTitle, String storeName, String partNumber) {
         try {
@@ -129,7 +157,6 @@ public class Main {
             );
 
             for (String chatId : TELEGRAM_CHAT_IDS) {
-
                 Map<String, Object> body = new HashMap<>();
                 body.put("chat_id", chatId);
                 body.put("text", message);
@@ -141,15 +168,13 @@ public class Main {
                         .body(body)
                         .post("https://api.telegram.org/bot" + TELEGRAM_BOT_TOKEN + "/sendMessage");
 
-                System.out.println("📨 Sent alert to chatId: " + chatId);
+                System.out.println("Sent alert to chatId: " + chatId);
             }
 
-            System.out.println("✅ Telegram alert sent for " + productTitle);
+            System.out.println("Telegram alert sent for " + productTitle);
 
         } catch (Exception e) {
-            System.err.println("❌ Failed to send Telegram message: " + e.getMessage());
+            System.err.println("Failed to send Telegram message: " + e.getMessage());
         }
     }
-
-
 }
